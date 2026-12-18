@@ -75,7 +75,9 @@ dialog .primary{font-size:1rem;min-width:155px}
 .mini{width:clamp(135px,21vh,178px);margin:auto;filter:drop-shadow(0 4px 4px #62370038);transform:rotate(-6deg)}
 .mini .paper{padding:9%}
 .sent{color:var(--tone);letter-spacing:.12em;font-weight:bold;margin:21px 0 5px}
-#gift{font-size:clamp(1.55rem,5vw,2rem);line-height:1.4}
+#gift{font-size:clamp(1.3rem,5.7vw,1.85rem);line-height:1.38;white-space:pre-line}
+#detail:not(:empty){color:var(--tone);font-weight:600;font-size:.97rem;margin-top:9px}
+@media(max-height:680px){.mini{width:116px}.sent{margin-top:14px}#wish{margin:12px auto!important}.receipt{padding-top:14px!important}}
 #wish{white-space:pre-line;color:#4c6056;margin:18px 0 22px;line-height:1.85}
 .receipt{padding:22px 0 0;border-top:1px dashed #c9bca0;margin:0 6%}
 .receipt p{font-weight:700;color:var(--red);font-size:1.08rem}
@@ -147,7 +149,7 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
   <div class="bar"></div>
   <div class="inner">
    <div class="mini"><div class="paper"><div class="portrait"></div></div></div>
-   <p class="sent"></p><h2 id="gift"></h2><p id="wish"></p>
+   <p class="sent"></p><h2 id="gift"></h2><p id="detail"></p><p id="wish"></p>
    <div class="receipt"><p>正在通知组织者…</p><small id="ticket"></small><button class="retry" hidden>重新发送通知</button></div>
   </div>
  </section>
@@ -156,7 +158,7 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
 <dialog id="info" aria-labelledby="how"><div class="bar"></div><div class="inner"><h2 id="how">选礼说明</h2><p>这是你的专属链接，请勿转发。<br><br>拆开之前可以换卡。拆开后，机器人会按这条链接对应的姓名，把礼物结果私发给组织者。以首次通知为准。</p><button class="primary" id="ok">知道了</button></div></dialog>
 <div class="toast" role="status"></div>
 <script>
-const gifts=[{key:'cat',name:'云朵放假局'},{key:'penguin',name:'星光储蓄所'},{key:'rabbit',name:'心愿杂货铺'}];
+const gifts=[{"key":"cat","name":"清醒贩卖机","gift":"星巴克 10 次卡","detail":"","wish":"送你十次清醒，\n也送你十次理直气壮的休息。"},{"key":"penguin","name":"月光疗愈所","gift":"Monchhichi × 野兽派\n香氛礼盒","detail":"下单前，香型由你自己选","wish":"让喜欢的气息填满房间，\n把今晚的时间留给自己。"},{"key":"rabbit","name":"时光收藏馆","gift":"富士 QuickSnap\n一次性相机礼盒","detail":"内含可拍 27 张的胶卷","wish":"送你 27 次按下快门的机会，\n留住新一年里，想再看一遍的瞬间。"}];
 const $=s=>document.querySelector(s);
 let chosen=null, opened=false, timer, busy=false, ready=false;
 function notify(text){
@@ -191,11 +193,6 @@ const allowed=["952c06b178f08e0358c7d57c5ec006d2cee3eb43c26be9bd693ba7da54926cdd
 const token=location.hash.slice(1);
 const words=new TextEncoder();
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',words.encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
-const items=[
- ['星巴克 10 次卡','给你十次理直气壮的小休假。\n挑个有阳光的下午，约喜欢的人坐坐吧。'],
- ['小米自带线充电宝','20000mAh · 22.5W\n把星光装进口袋，想走多远就走多远。'],
- ['京东 E 卡 200 元','购物车里躺了很久的那件小东西，\n这次就送给自己吧。']
-];
 const mainButton=$('#open'),retry=$('.retry'),statusText=$('.receipt p');
 let localKey,slot,path,packet;
 function state(label,note,canClick){
@@ -237,7 +234,8 @@ function reveal(index,sent,animate){
  const item=gifts[index];
  $('#select').hidden=true;$('#result').hidden=false;$('#result').className=item.key+(animate?' open':'');
  $('.sent').textContent='「'+item.name+'」寄来了';
- $('#gift').textContent=items[index][0];$('#wish').textContent=items[index][1];
+ $('#gift').textContent=item.gift;$('#wish').textContent=item.wish;
+ $('#detail').textContent=item.detail;
  $('.toast').textContent='';
  if(animate)confetti();
  $('#result').focus();window.scrollTo(0,0);
