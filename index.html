@@ -189,7 +189,7 @@ function confetti(){
  }
  document.body.append(burst);setTimeout(()=>burst.remove(),2100);
 }
-const allowed=["952c06b178f08e0358c7d57c5ec006d2cee3eb43c26be9bd693ba7da54926cdd","150129dc1f1f59792b05603a39a2a91caedbdb60fab32da62d6ded178f561cff","729d30d33153d709eb7818dfe7a833a10bf37d96d47056c1479f8c16815fc1f1","f128af7c0e612bc0d422fdb226c0edf4c06fe9402f77e6797aa14765a00fb300","887d2cc697c614cdfd43cce816a1b27d8ea5dcbd48feae0d1c5fb5abad1573b5","6950c266e96860c190846f3ceaad7cf8d2934625bec4c07e5a40f86c8698390c","6e6fe17800aff09ab9c91c5c3f480e767fe4ffbe08616501da6d525ec6e4428b"];
+const allowed=["952c06b178f08e0358c7d57c5ec006d2cee3eb43c26be9bd693ba7da54926cdd","150129dc1f1f59792b05603a39a2a91caedbdb60fab32da62d6ded178f561cff","729d30d33153d709eb7818dfe7a833a10bf37d96d47056c1479f8c16815fc1f1","f128af7c0e612bc0d422fdb226c0edf4c06fe9402f77e6797aa14765a00fb300","887d2cc697c614cdfd43cce816a1b27d8ea5dcbd48feae0d1c5fb5abad1573b5","6950c266e96860c190846f3ceaad7cf8d2934625bec4c07e5a40f86c8698390c","6e6fe17800aff09ab9c91c5c3f480e767fe4ffbe08616501da6d525ec6e4428b","cf40300b472880b6a356cc1680a95a2904c73070c71a27534422cef201e361f1"];
 const token=location.hash.slice(1);
 const words=new TextEncoder();
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',words.encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
@@ -254,7 +254,7 @@ async function start(){
  if(!/^[0-9a-f]{64}$/.test(token)){state('请使用个人专属链接','请从企微私聊里的完整链接进入。',false);return}
  const n=allowed.indexOf(await hash('allow:'+token));
  if(n<0){state('链接无效','请检查是否打开了完整的专属链接。',false);return}
- slot=n===6?'TEST':'WP-0'+(n+1);
+ slot=n===6?'TEST':n===7?'WP-07':'WP-0'+(n+1);
  path=await hash('path:'+token);
  localKey='gift-26-'+allowed[n];
  let saved;
