@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf2dc">
 <title>年末礼物邮局 · 2026 冬日特快</title>
@@ -23,7 +25,7 @@ header{padding:clamp(15px,3vh,36px) 4.3vw 0;display:flex;align-items:center;just
 .brand{font:bold 1.07rem Georgia,serif;letter-spacing:.09em}
 .brand svg{width:52px;transform:rotate(-8deg)}
 .help{font-size:.94rem;gap:6px;min-height:38px;font-weight:600}
-.help:hover,.plain:hover{text-decoration:underline}
+.help:hover{text-decoration:underline}
 .help svg{width:19px}
 main{display:grid;place-items:center;text-align:center;flex:auto;padding:10px 0 clamp(26px,5vh,68px)}
 .intro{position:relative;width:fit-content;margin:auto}
@@ -67,7 +69,6 @@ dialog::backdrop{background:#10282080;backdrop-filter:blur(4px)}
 .inner{padding:26px 28px 30px}
 dialog p{margin:14px 0 25px;text-align:left;line-height:1.9}
 dialog .primary{font-size:1rem;min-width:155px}
-.plain{margin-top:20px;color:#456257;text-decoration:underline;text-underline-offset:4px;font-size:.94rem;padding:5px}
 #result{width:min(92vw,520px);border-radius:6px;background:var(--paper);box-shadow:0 16px 40px #71450723,0 1px 4px #65380026;position:relative;overflow:hidden}
 #result:focus{outline:none}
 #result .inner{padding:32px 20px 24px}
@@ -77,8 +78,15 @@ dialog .primary{font-size:1rem;min-width:155px}
 #gift{font-size:clamp(1.55rem,5vw,2rem);line-height:1.4}
 #wish{white-space:pre-line;color:#4c6056;margin:18px 0 22px;line-height:1.85}
 .receipt{padding:22px 0 0;border-top:1px dashed #c9bca0;margin:0 6%}
-.receipt p{margin:15px 0 0;font-size:.92rem;color:#63604f}
-#manual{width:100%;font:inherit}
+.receipt p{font-weight:700;color:var(--red);font-size:1.08rem}
+.receipt small{display:block;color:#5d645a;margin-top:6px;letter-spacing:.05em;font-size:.88rem}
+#open:disabled,.card:disabled{cursor:default}
+#open:disabled{background:#47675d;box-shadow:0 3px #244737;transform:none;font-size:1rem;letter-spacing:.025em;padding:1em 1.5em}
+#open:disabled svg{display:none}
+#open:disabled:hover{transform:none}
+.card:disabled:hover{transform:translateY(var(--y,0)) rotate(var(--tilt,0deg))}
+#notice{max-width:88vw;line-height:1.5;margin:18px auto 0;font-size:.98rem;color:#87331c}
+@media(max-width:370px){.receipt p{font-size:.96rem}#wish{font-size:.9rem}}
 .burst{position:fixed;top:40%;left:50%;pointer-events:none;z-index:5}
 .burst i{position:absolute;width:10px;height:15px;animation:fall 1.65s cubic-bezier(.1,.5,.3,1) forwards}
 @keyframes fall{0%{opacity:0}12%{opacity:1}62%{transform:translate(var(--x),var(--y)) rotate(350deg)}100%{transform:translate(var(--x),60vh) rotate(720deg);opacity:0}}
@@ -128,10 +136,11 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
    <svg class="extra spark left" aria-hidden="true" viewBox="0 0 60 70"><path id="shine" fill="currentColor" d="M20 5Q22 31 39 32Q22 35 20 58Q18 35 1 32Q18 29 20 5M49 0Q49 12 58 13Q50 15 49 26Q47 15 40 13Q48 12 49 0M43 47Q43 55 50 56Q44 57 43 65Q42 57 36 56Q42 54 43 47"/></svg>
    <svg class="extra spark right" aria-hidden="true" viewBox="0 0 60 70"><use href="#shine"/></svg>
    <h1 id="title">年末礼物邮局</h1>
-   <p class="subtitle">凭直觉选一张卡，拆开你的年末惊喜</p>
+   <p class="subtitle">每人仅限一次，拆开后不能更改</p>
   </div>
   <div class="cards" role="group" aria-label="三张礼物卡，任选其一"></div>
-  <button class="primary" id="open"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2" y="8" width="20" height="5" rx="1"/><path d="M4 13v8h16v-8m-8-5v13m0-13C1 9 5-3 10 4l2 4c11 1 7-11 2-4z"/></svg>拆开礼物</button>
+  <button class="primary" id="open" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2" y="8" width="20" height="5" rx="1"/><path d="M4 13v8h16v-8m-8-5v13m0-13C1 9 5-3 10 4l2 4c11 1 7-11 2-4z"/></svg><span>正在核对邀请…</span></button>
+  <p id="notice" role="status" hidden></p>
   <p class="thanks"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M11 20C-8 9 4-3 11 6c8-9 18 3 0 14"/></svg>谢谢你，陪我们走过这一年</p>
  </section>
  <section id="result" hidden tabindex="-1" aria-labelledby="gift">
@@ -139,33 +148,28 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
   <div class="inner">
    <div class="mini"><div class="paper"><div class="portrait"></div></div></div>
    <p class="sent"></p><h2 id="gift"></h2><p id="wish"></p>
-   <div class="receipt"><button id="copy" class="primary">复制选礼结果</button><p>把结果私发给组织者，方便安排礼物。</p><textarea id="manual" hidden readonly aria-label="选礼结果"></textarea></div>
-   <button id="next" class="plain">换下一位选卡</button>
+   <div class="receipt"><p>请把这一页截图，私发给我吧！</p><small id="ticket"></small></div>
   </div>
  </section>
 </main>
 </div>
-<dialog id="info" aria-labelledby="how"><div class="bar"></div><div class="inner"><h2 id="how">选礼说明</h2><p>每人选一张卡。同一张卡可以被多人选中，背后的礼物固定。<br><br>拆开前可以换卡。拆开后，把结果复制或截图私发给组织者。网页不会自动上报。<br><br>共用一台设备时，请先保存结果，再换下一位。</p><button class="primary" id="ok">知道了</button></div></dialog>
-<dialog id="reset" aria-labelledby="resetTitle"><div class="bar"></div><div class="inner"><h2 id="resetTitle">轮到下一位了吗？</h2><p>继续会清除这台设备上显示的结果。请确认已经复制或截图留存。</p><button class="primary" id="clear">已留存，换下一位</button><button class="plain" id="stay">返回我的礼物</button></div></dialog>
+<dialog id="info" aria-labelledby="how"><div class="bar"></div><div class="inner"><h2 id="how">选礼说明</h2><p>每人一条专属链接，请勿转发。<br><br>点选卡片后还可以换。点击「拆开礼物」即确认，只有第一次提交有效。<br><br>再次打开同一条链接可以查看原结果。请将结果页截图私发给我。</p><button class="primary" id="ok">知道了</button></div></dialog>
 <div class="toast" role="status"></div>
 <script>
-const gifts=[
- {key:'cat',name:'云朵放假局',gift:'星巴克 10 次卡',wish:'给你十次理直气壮的小休假。\n挑个有阳光的下午，约喜欢的人坐坐吧。'},
- {key:'penguin',name:'星光储蓄所',gift:'小米自带线充电宝',wish:'20000mAh · 22.5W\n把星光装进口袋，想走多远就走多远。'},
- {key:'rabbit',name:'心愿杂货铺',gift:'京东 E 卡 200 元',wish:'购物车里躺了很久的那件小东西，\n这次就送给自己吧。'}
-];
-const $=s=>document.querySelector(s), key='winter-post-dec26-v1';
-let chosen=null, opened=false,timer;
+const gifts=[{key:'cat',name:'云朵放假局'},{key:'penguin',name:'星光储蓄所'},{key:'rabbit',name:'心愿杂货铺'}];
+const $=s=>document.querySelector(s);
+let chosen=null, opened=false, timer, busy=false, ready=false;
 function notify(text){
  clearTimeout(timer);$('.toast').textContent=text;
  timer=setTimeout(()=>$('.toast').textContent='',2300);
 }
 const cards=gifts.map(item=>{
  const btn=document.createElement('button');
- btn.className='card '+item.key;
+ btn.className='card '+item.key;btn.disabled=true;
  btn.setAttribute('aria-pressed','false');
  btn.innerHTML='<span class="paper"><span class="portrait"></span><span class="name">'+item.name+'</span><span aria-hidden="true" class="checkline"><span class="check"><svg viewBox="0 0 18 18"><path d="m3 9 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span></span></span>';
  btn.onclick=()=>{
+  if(!ready||busy||opened)return;
   chosen=item;
   cards.forEach(card=>card.setAttribute('aria-pressed',String(card===btn)));
   $('#open').setAttribute('aria-label','拆开礼物，已选'+item.name);
@@ -183,48 +187,71 @@ function confetti(){
  }
  document.body.append(burst);setTimeout(()=>burst.remove(),2100);
 }
-function reveal(item,animate){
- chosen=item;opened=true;
+const endpoint='';
+const anonKey='';
+const token=location.hash.slice(1);
+const mainButton=$('#open'), msg=$('#notice');
+function state(label,note,canClick){
+ mainButton.disabled=!canClick;
+ mainButton.removeAttribute('aria-label');
+ $('#open span').textContent=label;
+ msg.hidden=!note;msg.textContent=note||'';
+ cards.forEach(card=>card.disabled=busy||!ready||opened);
+}
+function reveal(record,animate){
+ const item=gifts.find(g=>g.key===record.key);
+ if(!item||!record.gift||!record.ticket||!record.wish)throw Error('Invalid response');
+ opened=true;ready=false;
  $('#select').hidden=true;
  const result=$('#result');
  result.hidden=false;result.className=item.key+(animate?' open':'');
  $('.sent').textContent='「'+item.name+'」寄来了';
- $('#gift').textContent=item.gift;
- $('#wish').textContent=item.wish;
- $('#manual').hidden=true;
+ $('#gift').textContent=record.gift;
+ $('#wish').textContent=record.wish;
+ $('#ticket').textContent='选礼编号 '+record.ticket+' · 已确认';
  $('.toast').textContent='';
- if(animate){
-  try{localStorage.setItem(key,item.key)}catch{}
-  confetti();result.focus();window.scrollTo(0,0);
- }
+ if(animate)confetti();
+ result.focus();window.scrollTo(0,0);
 }
-$('#open').onclick=()=>{
- if(!chosen){notify('先选一张喜欢的卡片吧');cards[0].focus();return}
- if(!opened)reveal(chosen,true);
-};
-$('#copy').onclick=async()=>{
- const text='我的年末礼物是「'+chosen.name+'」寄来的'+chosen.gift+'。';
- const area=$('#manual');area.value=text;
- try{await navigator.clipboard.writeText(text)}
- catch{
-  area.hidden=false;area.focus();area.select();
-  try{if(!document.execCommand('copy'))throw Error();area.hidden=true}
-  catch{notify('请手动复制下方文字或截图');return}
+async function check(pick=null){
+ if(busy||opened)return;
+ if(!/^[a-f0-9]{40}$/.test(token)){
+  state('请使用个人专属链接','',false);return;
  }
- notify('已复制，记得私发给组织者');
+ if(!endpoint){state('选礼暂未开放','请等活动开始后再打开这条链接。',false);return}
+ busy=true;ready=false;
+ state(pick?'正在确认…':'正在核对邀请…','',false);
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const headers={'Content-Type':'application/json'};
+  if(anonKey)headers.apikey=anonKey;
+  const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({token,pick}),credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal});
+  if(!res.ok)throw Error('Network error');
+  const record=await res.json();
+  busy=false;
+  if(record.state==='opened')reveal(record,!!pick);
+  else if(record.state==='invalid')state('邀请无效','请从我私发的完整链接进入。',false);
+  else if(record.state==='ready'&&!pick){ready=true;state('拆开礼物','',true)}
+  else throw Error('No result');
+ }catch{
+  busy=false;ready=false;
+  state('重新核对结果','连接暂时中断，请重新核对。已确认的结果不会改变。',true);
+ }finally{clearTimeout(timeout)}
+}
+mainButton.onclick=()=>{
+ if(busy||opened)return;
+ if(!ready){check();return}
+ if(!chosen){notify('先选一张喜欢的卡片吧');cards[0].focus();return}
+ check(chosen.key);
 };
 $('#rules').onclick=()=>$('#info').showModal();
 $('#ok').onclick=()=>$('#info').close();
-$('#next').onclick=()=>$('#reset').showModal();
-$('#stay').onclick=()=>$('#reset').close();
-$('#clear').onclick=()=>{
- try{localStorage.removeItem(key)}catch{}
- $('#reset').close();$('#result').hidden=true;$('#select').hidden=false;
- chosen=null;opened=false;$('.toast').textContent='';$('#manual').value='';
- cards.forEach(card=>card.setAttribute('aria-pressed','false'));
- $('#open').removeAttribute('aria-label');cards[0].focus();window.scrollTo(0,0);
-};
-try{const saved=gifts.find(g=>g.key===localStorage.getItem(key));if(saved)reveal(saved,false)}catch{}
+window.addEventListener('hashchange',()=>location.reload());
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!opened)check()});
+check();
+
 const flakes=[[6,36,30],[16,15,11],[12,72,43],[25,86,14],[89,27,13],[94,56,39],[83,82,25],[69,9,13],[5,90,12],[48,91,10],[93,88,15],[28,12,18],[76,70,10],[9,49,10],[87,39,18]];
 flakes.forEach(([x,y,s],i)=>{
  let lines='';
@@ -234,4 +261,3 @@ flakes.forEach(([x,y,s],i)=>{
 </script>
 </body>
 </html>
-
