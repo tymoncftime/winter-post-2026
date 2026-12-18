@@ -119,7 +119,7 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
 }
 @media(max-width:680px) and (max-height:680px){header{padding-top:6px}main{padding:6px 0 12px}.cards{margin:17px auto 20px;gap:11px}.paper{padding-block:10px}.thanks{margin-top:16px}.subtitle{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.burst{display:none}}
-</style>
+.retry{margin:12px 0 0;color:var(--ink);text-decoration:underline;font-weight:bold;padding:5px}.receipt p{font-size:1.03rem}</style>
 </head>
 <body>
 <div class="scene">
@@ -136,7 +136,7 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
    <svg class="extra spark left" aria-hidden="true" viewBox="0 0 60 70"><path id="shine" fill="currentColor" d="M20 5Q22 31 39 32Q22 35 20 58Q18 35 1 32Q18 29 20 5M49 0Q49 12 58 13Q50 15 49 26Q47 15 40 13Q48 12 49 0M43 47Q43 55 50 56Q44 57 43 65Q42 57 36 56Q42 54 43 47"/></svg>
    <svg class="extra spark right" aria-hidden="true" viewBox="0 0 60 70"><use href="#shine"/></svg>
    <h1 id="title">年末礼物邮局</h1>
-   <p class="subtitle">每人仅限一次，拆开后不能更改</p>
+   <p class="subtitle">凭直觉选一张卡，以首次通知为准</p>
   </div>
   <div class="cards" role="group" aria-label="三张礼物卡，任选其一"></div>
   <button class="primary" id="open" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2" y="8" width="20" height="5" rx="1"/><path d="M4 13v8h16v-8m-8-5v13m0-13C1 9 5-3 10 4l2 4c11 1 7-11 2-4z"/></svg><span>正在核对邀请…</span></button>
@@ -148,12 +148,12 @@ h1{font-size:clamp(1.75rem,8.7vw,2.7rem)}
   <div class="inner">
    <div class="mini"><div class="paper"><div class="portrait"></div></div></div>
    <p class="sent"></p><h2 id="gift"></h2><p id="wish"></p>
-   <div class="receipt"><p>请把这一页截图，私发给我吧！</p><small id="ticket"></small></div>
+   <div class="receipt"><p>正在通知组织者…</p><small id="ticket"></small><button class="retry" hidden>重新发送通知</button></div>
   </div>
  </section>
 </main>
 </div>
-<dialog id="info" aria-labelledby="how"><div class="bar"></div><div class="inner"><h2 id="how">选礼说明</h2><p>每人一条专属链接，请勿转发。<br><br>点选卡片后还可以换。点击「拆开礼物」即确认，只有第一次提交有效。<br><br>再次打开同一条链接可以查看原结果。请将结果页截图私发给我。</p><button class="primary" id="ok">知道了</button></div></dialog>
+<dialog id="info" aria-labelledby="how"><div class="bar"></div><div class="inner"><h2 id="how">选礼说明</h2><p>这是你的专属链接，请勿转发。<br><br>拆开之前可以换卡。拆开后，机器人会按这条链接对应的姓名，把礼物结果私发给组织者。以首次通知为准。</p><button class="primary" id="ok">知道了</button></div></dialog>
 <div class="toast" role="status"></div>
 <script>
 const gifts=[{key:'cat',name:'云朵放假局'},{key:'penguin',name:'星光储蓄所'},{key:'rabbit',name:'心愿杂货铺'}];
@@ -187,70 +187,84 @@ function confetti(){
  }
  document.body.append(burst);setTimeout(()=>burst.remove(),2100);
 }
-const endpoint='';
-const anonKey='';
+const allowed=["952c06b178f08e0358c7d57c5ec006d2cee3eb43c26be9bd693ba7da54926cdd","150129dc1f1f59792b05603a39a2a91caedbdb60fab32da62d6ded178f561cff","729d30d33153d709eb7818dfe7a833a10bf37d96d47056c1479f8c16815fc1f1","f128af7c0e612bc0d422fdb226c0edf4c06fe9402f77e6797aa14765a00fb300","887d2cc697c614cdfd43cce816a1b27d8ea5dcbd48feae0d1c5fb5abad1573b5","6950c266e96860c190846f3ceaad7cf8d2934625bec4c07e5a40f86c8698390c","6e6fe17800aff09ab9c91c5c3f480e767fe4ffbe08616501da6d525ec6e4428b"];
 const token=location.hash.slice(1);
-const mainButton=$('#open'), msg=$('#notice');
+const words=new TextEncoder();
+const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',words.encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
+const items=[
+ ['星巴克 10 次卡','给你十次理直气壮的小休假。\n挑个有阳光的下午，约喜欢的人坐坐吧。'],
+ ['小米自带线充电宝','20000mAh · 22.5W\n把星光装进口袋，想走多远就走多远。'],
+ ['京东 E 卡 200 元','购物车里躺了很久的那件小东西，\n这次就送给自己吧。']
+];
+const mainButton=$('#open'),retry=$('.retry'),statusText=$('.receipt p');
+let localKey,slot,path,packet;
 function state(label,note,canClick){
  mainButton.disabled=!canClick;
- mainButton.removeAttribute('aria-label');
  $('#open span').textContent=label;
- msg.hidden=!note;msg.textContent=note||'';
- cards.forEach(card=>card.disabled=busy||!ready||opened);
+ $('#notice').hidden=!note;$('#notice').textContent=note||'';
+ cards.forEach(card=>card.disabled=!canClick);
 }
-function reveal(record,animate){
- const item=gifts.find(g=>g.key===record.key);
- if(!item||!record.gift||!record.ticket||!record.wish)throw Error('Invalid response');
+function save(index,delivered){
+ try{localStorage.setItem(localKey,JSON.stringify({index,delivered}))}catch{}
+}
+function success(index){
+ save(index,true);statusText.textContent='已提交选礼，感谢这一年的陪伴！';
+ $('#ticket').textContent=slot+' · 以机器人首次通知为准';retry.hidden=true;
+}
+async function send(index){
+ if(busy)return;
+ busy=true;retry.hidden=true;
+ statusText.textContent='正在通知组织者…';$('#ticket').textContent='请稍候，暂时不要关闭页面';
+ const ctrl=new AbortController();const limit=setTimeout(()=>ctrl.abort(),18000);
+ try{
+  if(!packet){
+   const key=await crypto.subtle.importKey('raw',new Uint8Array(token.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['encrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:words.encode('wp26')},key,new Uint8Array([index]));
+   packet=btoa(String.fromCharCode(...iv,...new Uint8Array(data)));
+  }
+  const res=await fetch('https://ppng.io/'+path,{method:'POST',body:packet,credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,redirect:'error'});
+  if(!res.ok||!(await res.text()).includes('Sent successfully'))throw Error('not sent');
+  success(index);
+ }catch{
+  statusText.textContent='通知暂未送达，请重试';
+  $('#ticket').textContent=slot+' · 仍未送达时，请截图私发给我。';retry.hidden=false;
+ }finally{clearTimeout(limit);busy=false}
+}
+function reveal(index,sent,animate){
+ if(opened)return;
  opened=true;ready=false;
- $('#select').hidden=true;
- const result=$('#result');
- result.hidden=false;result.className=item.key+(animate?' open':'');
+ const item=gifts[index];
+ $('#select').hidden=true;$('#result').hidden=false;$('#result').className=item.key+(animate?' open':'');
  $('.sent').textContent='「'+item.name+'」寄来了';
- $('#gift').textContent=record.gift;
- $('#wish').textContent=record.wish;
- $('#ticket').textContent='选礼编号 '+record.ticket+' · 已确认';
+ $('#gift').textContent=items[index][0];$('#wish').textContent=items[index][1];
  $('.toast').textContent='';
  if(animate)confetti();
- result.focus();window.scrollTo(0,0);
-}
-async function check(pick=null){
- if(busy||opened)return;
- if(!/^[a-f0-9]{40}$/.test(token)){
-  state('请使用个人专属链接','',false);return;
- }
- if(!endpoint){state('选礼暂未开放','请等活动开始后再打开这条链接。',false);return}
- busy=true;ready=false;
- state(pick?'正在确认…':'正在核对邀请…','',false);
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),12000);
- try{
-  const headers={'Content-Type':'application/json'};
-  if(anonKey)headers.apikey=anonKey;
-  const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({token,pick}),credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal});
-  if(!res.ok)throw Error('Network error');
-  const record=await res.json();
-  busy=false;
-  if(record.state==='opened')reveal(record,!!pick);
-  else if(record.state==='invalid')state('邀请无效','请从我私发的完整链接进入。',false);
-  else if(record.state==='ready'&&!pick){ready=true;state('拆开礼物','',true)}
-  else throw Error('No result');
- }catch{
-  busy=false;ready=false;
-  state('重新核对结果','连接暂时中断，请重新核对。已确认的结果不会改变。',true);
- }finally{clearTimeout(timeout)}
+ $('#result').focus();window.scrollTo(0,0);
+ retry.onclick=()=>send(index);
+ if(sent)success(index);else {save(index,false);send(index)}
 }
 mainButton.onclick=()=>{
- if(busy||opened)return;
- if(!ready){check();return}
+ if(!ready||busy||opened)return;
  if(!chosen){notify('先选一张喜欢的卡片吧');cards[0].focus();return}
- check(chosen.key);
+ reveal(gifts.indexOf(chosen),false,true);
 };
 $('#rules').onclick=()=>$('#info').showModal();
 $('#ok').onclick=()=>$('#info').close();
 window.addEventListener('hashchange',()=>location.reload());
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!opened)check()});
-check();
+async function start(){
+ if(!/^[0-9a-f]{64}$/.test(token)){state('请使用个人专属链接','请从企微私聊里的完整链接进入。',false);return}
+ const n=allowed.indexOf(await hash('allow:'+token));
+ if(n<0){state('链接无效','请检查是否打开了完整的专属链接。',false);return}
+ slot=n===6?'TEST':'WP-0'+(n+1);
+ path=await hash('path:'+token);
+ localKey='gift-26-'+allowed[n];
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(localKey))}catch{}
+ if(saved&&[0,1,2].includes(saved.index)){reveal(saved.index,saved.delivered===true,false);return}
+ ready=true;state('拆开礼物','',true);
+}
+start().catch(()=>state('当前浏览器不支持','请用系统浏览器打开完整链接。',false));
 
 const flakes=[[6,36,30],[16,15,11],[12,72,43],[25,86,14],[89,27,13],[94,56,39],[83,82,25],[69,9,13],[5,90,12],[48,91,10],[93,88,15],[28,12,18],[76,70,10],[9,49,10],[87,39,18]];
 flakes.forEach(([x,y,s],i)=>{
